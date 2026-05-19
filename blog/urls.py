@@ -16,6 +16,10 @@ urlpatterns = [
     path('api/skills/', views.skill_list, name='skill_list'),
     path('api/skills/<int:pk>/', views.skill_detail, name='skill_detail'),
 
+    # Certifications
+    path('api/certifications/', views.certification_list, name='certification_list'),
+    path('api/certifications/<int:pk>/', views.certification_detail, name='certification_detail'),
+
     # Content
     path('api/content/', views.site_content, name='site_content'),
 ]

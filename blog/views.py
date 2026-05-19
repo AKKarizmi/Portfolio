@@ -9,10 +9,11 @@ from django.contrib.auth import authenticate
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from rest_framework import status
+from rest_framework import status, viewsets
 from .models import *
 from .serializer import (
     AboutFeatureSerializer,
+    CertificationSerializer,
     ProjectSerializer,
     CategorySerializer,
     SkillSerializer,
@@ -33,7 +34,7 @@ def user_auth(request):
     username = request.data.get('username')
     print(username)
     password = request.data.get('password')
-
+    print(password)
     user = authenticate(username=username, password=password)
 
     if user and user.is_superuser:
@@ -52,6 +53,8 @@ def user_auth(request):
         {'error': 'Invalid credentials'},
         status=status.HTTP_401_UNAUTHORIZED
     )
+
+@login_required
 @api_view(['PUT'])
 def change_password(request):
     username = request.data.get('username')
@@ -220,3 +223,44 @@ def site_content(request):
             serializer.save()
             return Response(serializer.data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+
+# -----------------------------
+# CERTIFICATIONS
+# -----------------------------
+@api_view(['GET', 'POST'])
+def certification_list(request):
+    if request.method == 'GET':
+        certifications = Certification.objects.all()
+        # ← Pass request context so image_url can build absolute URLs
+        serializer = CertificationSerializer(certifications, many=True, context={'request': request})
+        return Response(serializer.data)
+
+    if request.method == 'POST':
+        serializer = CertificationSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(['GET', 'PUT', 'DELETE'])
+def certification_detail(request, pk):
+    try:
+        certification = Certification.objects.get(pk=pk)
+    except Certification.DoesNotExist:
+        return Response({"error": "Certification not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        serializer = CertificationSerializer(certification, context={'request': request})
+        return Response(serializer.data)
+
+    if request.method == 'PUT':
+        serializer = CertificationSerializer(certification, data=request.data, partial=True, context={'request': request})
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    if request.method == 'DELETE':
+        certification.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

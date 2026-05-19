@@ -94,3 +94,16 @@ class AboutFeature(models.Model):
 
     def __str__(self):
         return self.title
+    
+class Certification(models.Model):
+    title = models.CharField(max_length=255)
+    issuer = models.CharField(max_length=255)
+    issue_date = models.DateField()
+    description = models.TextField(blank=True)
+    credential_id = models.CharField(max_length=255, blank=True, null=True)
+    credential_url = models.URLField(blank=True, null=True)
+    image = models.ImageField(upload_to='certifications/', blank=True, null=True)
+    skills = models.JSONField(default=list, blank=True)
+
+    def __str__(self):
+        return self.title

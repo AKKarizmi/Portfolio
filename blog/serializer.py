@@ -84,3 +84,36 @@ class AboutFeatureSerializer(serializers.ModelSerializer):
     class Meta:
         model = AboutFeature
         fields = '__all__'
+
+class CertificationSerializer(serializers.ModelSerializer):
+    date = serializers.DateField(source='issue_date')
+    certificate_url = serializers.URLField(source='credential_url', required=False, allow_blank=True)
+    # Removed website_url (see task #4)
+    
+    # Add full image URL (see task #3)
+    image_url = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = Certification
+        fields = [
+            'id', 'title', 'issuer', 'date', 'description',  # ← Added description
+            'credential_id', 'certificate_url',
+            'image', 'image_url',  # ← Added image_url
+            'skills',
+        ]
+        extra_kwargs = {
+            'credential_id': {'required': False, 'allow_blank': True},
+            'image': {'required': False},
+            'description': {'required': False, 'allow_blank': True},  # ← Added
+        }
+    
+    def get_image_url(self, obj):
+        """Return full absolute URL for image"""
+        if obj.image and hasattr(obj.image, 'url'):
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.image.url)
+            # Fallback: construct manually if request not available
+            from django.conf import settings
+            return f"{settings.MEDIA_URL.rstrip('/')}/{obj.image.url.lstrip('/')}"
+        return None
